@@ -1,0 +1,39 @@
+name: Export original player sprite
+on:
+  push:
+    branches:
+      - development/quality-upgrade
+    paths:
+      - 'web-game/index.html'
+      - '.github/workflows/export-player.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  export-player:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development/quality-upgrade
+          fetch-depth: 0
+      - name: Export flattened PSD artwork
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          mkdir -p web-game/assets
+          magick identify 'Assets/Level1/player.psd' > /tmp/player-layers.txt
+          magick 'Assets/Level1/player.psd[0]' -background none -alpha on -trim +repage -resize '512x512>' PNG32:web-game/assets/player.png
+          test -s web-game/assets/player.png
+          cat /tmp/player-layers.txt
+      - name: Commit exported sprite
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web-game/assets/player.png
+          if git diff --cached --quiet; then
+            echo "No sprite changes"
+          else
+            git commit -m "Export original player PSD for browser game"
+            git push origin HEAD:development/quality-upgrade
+          fi
