@@ -16,15 +16,18 @@ public class GameManager : MonoBehaviour
     public float timeLimit = 15f;
 
     private float remainingTime;
-    private int collectedApples = 0;
-    private bool gameFinished = false;
-    private bool isGoalReached = false;
-    private bool isGamePaused = false;
+    private int collectedApples;
+    private bool gameFinished;
+    private bool isGoalReached;
+    private bool isGamePaused;
 
     void Start()
     {
-        // Always restore normal time when entering or restarting a level.
         Time.timeScale = 1f;
+        AdventureTouchInput.Reset();
+        AdventureTouchUI.Create();
+        if (GetComponent<AdventureStageDirector>() == null)
+            gameObject.AddComponent<AdventureStageDirector>();
 
         remainingTime = timeLimit;
         collectedApples = 0;
@@ -32,73 +35,62 @@ public class GameManager : MonoBehaviour
         gameFinished = false;
         isGoalReached = false;
 
-        if (appleCounterText != null)
-            appleCounterText.text = "Apples: " + collectedApples;
-
-        if (timerText != null)
-            timerText.text = "Time: " + Mathf.RoundToInt(remainingTime) + "s";
-
+        if (appleCounterText != null) appleCounterText.text = "Apples: " + collectedApples + "/" + totalApplesToWin;
+        if (timerText != null) timerText.text = "Time: " + Mathf.RoundToInt(remainingTime) + "s";
         SetPauseButtonLabel("Pause");
+
+        var music = FindObjectOfType<AudioSource>();
+        if (music != null && music.clip != null)
+        {
+            music.spatialBlend = 0f;
+            music.loop = true;
+            music.volume = Mathf.Clamp01(music.volume <= 0f ? 0.45f : music.volume);
+            if (!music.isPlaying) music.Play();
+        }
     }
 
     void Update()
     {
         if (gameFinished || isGamePaused) return;
-
         remainingTime -= Time.deltaTime;
-
         if (remainingTime <= 0f)
         {
             remainingTime = 0f;
             EndGame();
         }
-
-        if (timerText != null)
-            timerText.text = "Time: " + Mathf.RoundToInt(remainingTime) + "s";
-
-        if (isGoalReached && collectedApples >= totalApplesToWin)
-            EndGame();
+        if (timerText != null) timerText.text = "Time: " + Mathf.CeilToInt(remainingTime) + "s";
+        if (isGoalReached && collectedApples >= totalApplesToWin) EndGame();
     }
 
     public void CollectApple()
     {
         if (gameFinished || isGamePaused) return;
-
         collectedApples++;
-
-        if (appleCounterText != null)
-            appleCounterText.text = "Apples: " + collectedApples;
-
-        if (collectedApples >= totalApplesToWin && isGoalReached)
-            EndGame();
+        if (appleCounterText != null) appleCounterText.text = "Apples: " + collectedApples + "/" + totalApplesToWin;
+        if (collectedApples >= totalApplesToWin && isGoalReached) EndGame();
     }
 
     private void EndGame()
     {
         if (gameFinished) return;
-
         gameFinished = true;
         Time.timeScale = 1f;
         isGamePaused = false;
-
-        if (isGoalReached && remainingTime > 0f && collectedApples >= totalApplesToWin)
-            WinGame();
-        else
-            LoseGame();
+        if (isGoalReached && remainingTime > 0f && collectedApples >= totalApplesToWin) WinGame();
+        else LoseGame();
     }
 
     public void WinGame()
     {
-        Debug.Log("Player Wins!");
-
+        int stage = Mathf.Clamp(PlayerPrefs.GetInt("AdventureStage", 1), 1, 5);
+        PlayerPrefs.SetInt("AdventureUnlocked", Mathf.Max(PlayerPrefs.GetInt("AdventureUnlocked", 1), Mathf.Min(5, stage + 1)));
+        PlayerPrefs.Save();
         if (winPanel != null) winPanel.SetActive(true);
         HideGameplayHud();
     }
 
     public void LoseGame()
     {
-        Debug.Log("Player Loses!");
-
         if (losePanel != null) losePanel.SetActive(true);
         HideGameplayHud();
     }
@@ -114,45 +106,49 @@ public class GameManager : MonoBehaviour
     private void SetPauseButtonLabel(string label)
     {
         if (stopButton == null) return;
-
         TMP_Text buttonText = stopButton.GetComponentInChildren<TMP_Text>();
         if (buttonText != null) buttonText.text = label;
     }
 
-    public void SetGoalReached(bool reached)
-    {
-        isGoalReached = reached;
-    }
+    public void SetGoalReached(bool reached) { isGoalReached = reached; }
 
     public void TogglePause()
     {
         if (gameFinished) return;
-
         isGamePaused = !isGamePaused;
         Time.timeScale = isGamePaused ? 0f : 1f;
-        SetPauseButtonLabel(isGamePaused ? "Play" : "Pause");
+        SetPauseButtonLabel(isGamePaused ? "Resume" : "Pause");
     }
 
     public void BackToMenu()
     {
         Time.timeScale = 1f;
+        AdventureTouchInput.Reset();
         SceneManager.LoadScene("StartScene");
     }
 
     public void RestartGame()
     {
         Time.timeScale = 1f;
+        AdventureTouchInput.Reset();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void LoadNextLevel()
     {
         Time.timeScale = 1f;
-
-        int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
-        if (nextSceneIndex < SceneManager.sceneCountInBuildSettings)
-            SceneManager.LoadScene(nextSceneIndex);
+        int stage = Mathf.Clamp(PlayerPrefs.GetInt("AdventureStage", 1), 1, 5);
+        if (stage < 5)
+        {
+            PlayerPrefs.SetInt("AdventureStage", stage + 1);
+            PlayerPrefs.Save();
+            SceneManager.LoadScene("Level1");
+        }
         else
-            Debug.Log("No more levels!");
+        {
+            PlayerPrefs.SetInt("AdventureStage", 1);
+            PlayerPrefs.Save();
+            SceneManager.LoadScene("StartScene");
+        }
     }
 }
