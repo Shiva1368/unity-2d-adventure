@@ -1,18 +1,19 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class StartMenu : MonoBehaviour
 {
-    // متدی برای شروع بازی
     public void StartGame()
     {
-        SceneManager.LoadScene("Level1"); // نام صحنه بازی
+        Time.timeScale = 1f;
+        PlayerPrefs.SetInt("AdventureStage", 1);
+        PlayerPrefs.Save();
+        SceneManager.LoadScene("Level1");
     }
 
-    // متدی برای خروج از بازی
     public void QuitGame()
     {
-        Debug.Log("END GAME"); // این پیام در ویرایشگر Unity نمایش داده می‌شود
-        Application.Quit(); // خروج از بازی (کار می‌کند فقط در نسخه نهایی)
+        Debug.Log("END GAME");
+        Application.Quit();
     }
 }
