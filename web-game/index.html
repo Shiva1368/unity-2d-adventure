@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#102a25"><meta name="description" content="Human Evolution — a five-stage 2D platform adventure.">
+<title>Human Evolution — Adventure</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd36b;--ink:#102a25;--glass:#102a25cc}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102a25;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none}
+#app{height:100%;display:grid;place-items:center;padding:12px;background:radial-gradient(ellipse at 50% 15%,#315c4d,#102a25 75%)}
+#shell{position:relative;width:min(100%,1100px);aspect-ratio:16/9;max-height:calc(100dvh - 24px);border:1px solid #ffffff30;border-radius:20px;overflow:hidden;box-shadow:0 24px 80px #0008;background:#8fc7bd}
+canvas{display:block;width:100%;height:100%;image-rendering: auto}
+.panel{position:absolute;inset:0;display:grid;place-items:center;padding:22px;background:linear-gradient(135deg,#102a25b8,#102a2566);backdrop-filter:blur(4px)}
+.card{width:min(92%,520px);padding:clamp(18px,4vw,34px);border:1px solid #ffffff45;border-radius:22px;background:linear-gradient(145deg,#173e35ee,#102a25ed);box-shadow:0 18px 55px #0008;text-align:center}
+.eyebrow{color:var(--gold);letter-spacing:.22em;text-transform:uppercase;font-size:clamp(9px,1.3vw,12px);font-weight:800}
+h1{font-size:clamp(26px,5vw,48px);line-height:1;margin:12px 0;color:#fff;text-shadow:0 3px 0 #0005}
+p{color:#d8e9df;line-height:1.55;font-size:clamp(12px,1.7vw,15px)}
+button{border:0;border-radius:14px;padding:12px 20px;font:800 14px system-ui;cursor:pointer;color:#17342b;background:linear-gradient(#ffe49a,#f3b84d);box-shadow:0 4px 0 #9c6429;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #9c6429}
+.secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff40;box-shadow:none}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+#stageGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}
+.stage{padding:10px 4px;min-width:0;font-size:11px;line-height:1.3;border-radius:12px;background:#ffffff16;color:#fff;border:1px solid #ffffff30;box-shadow:none}
+.stage small{display:block;color:#f8d88c;margin-top:5px}
+.stage:disabled{opacity:.35;filter:grayscale(1)}
+#hud{position:absolute;inset:12px 14px auto;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.pill{background:#102a25c9;border:1px solid #ffffff38;border-radius:999px;padding:8px 13px;font-weight:800;font-size:clamp(10px,1.5vw,14px);box-shadow:0 4px 14px #0003}
+#pause{pointer-events:auto;padding:8px 12px;color:white;background:#102a25cc;border:1px solid #ffffff55;box-shadow:none}
+#touch{position:absolute;inset:auto 16px 14px;display:none;justify-content:space-between;align-items:end;pointer-events:none}
+.pad{display:flex;gap:10px}.touchbtn{pointer-events:auto;width:58px;height:58px;border-radius:50%;padding:0;background:#102a25aa;color:white;border:1px solid #ffffff90;box-shadow:0 4px 16px #0004;font-size:22px;user-select:none}
+#hint{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#102a25a8;padding:6px 12px;border-radius:99px;font-size:11px;white-space:nowrap;pointer-events:none}
+@media(pointer:coarse),(max-width:700px){#touch{display:flex}#hint{bottom:82px}#shell{border-radius:12px}.card{padding:16px}#stageGrid{gap:4px}.stage{font-size:9px;padding:8px 2px}}
+.hidden{display:none!important}
+</style></head>
+<body><main id="app"><div id="shell">
+<canvas id="game" width="960" height="540" aria-label="Human Evolution platform game"></canvas>
+<div id="hud" class="hidden"><span class="pill" id="stageLabel">🌿 Stage 1</span><span class="pill" id="appleLabel">🍎 0 / 16</span><span class="pill" id="timeLabel">⏱ 15</span><button id="pause">Ⅱ</button></div>
+<div id="touch" class="hidden"><div class="pad"><button class="touchbtn" data-key="left">◀</button><button class="touchbtn" data-key="right">▶</button></div><button class="touchbtn" data-key="jump">⬆</button></div>
+<div id="hint" class="hidden">Move: A / D or ← / → · Jump: Space / ↑</div>
+<section id="menu" class="panel"><div class="card"><div class="eyebrow">A five-world platform adventure</div><h1>HUMAN<br>EVOLUTION</h1><p>Explore mysterious worlds, collect every apple and reach the portal before time runs out.</p><div class="actions"><button id="play">START ADVENTURE</button><button id="levels" class="secondary">STAGE SELECT</button></div><p style="font-size:11px;margin-bottom:0">16 apples · 15 seconds · Touch & keyboard controls</p></div></section>
+<section id="select" class="panel hidden"><div class="card"><div class="eyebrow">Your journey</div><h1>CHOOSE A WORLD</h1><div id="stageGrid"></div><button id="back" class="secondary">BACK</button></div></section>
+<section id="pausePanel" class="panel hidden"><div class="card"><div class="eyebrow">Take a breath</div><h1>PAUSED</h1><div class="actions"><button id="resume">RESUME</button><button id="restart" class="secondary">RESTART</button><button id="quit" class="secondary">MAIN MENU</button></div></div></section>
+<section id="result" class="panel hidden"><div class="card"><div class="eyebrow" id="resultEyebrow">Adventure complete</div><h1 id="resultTitle">WORLD CLEARED!</h1><p id="resultText"></p><div class="actions"><button id="continue">CONTINUE</button><button id="again" class="secondary">RETRY</button><button id="home" class="secondary">MAIN MENU</button></div></div></section>
+</div></main>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const base='https://raw.githubusercontent.com/Shiva1368/unity-2d-adventure/development/Assets/Level1/';
+const assets={sky:new Image(),trees:new Image(),apple:new Image(),goal:new Image(),menu:new Image()};
+assets.sky.src=base+'sky3%20.png';assets.trees.src=base+'trees%20.png';assets.apple.src=base+'apple.png';assets.goal.src=base+'Goal.png';assets.menu.src=base+'DALL%C2%B7E%202024-12-29%2016.43.03%20-%20A%20layered%202D%20game%20background%20designed%20for%20a%20start%20menu.png';
+const worlds=[['Emerald Forest','#83c5a1','#397b59','🌿'],['Mystic Cavern','#8d91c9','#444477','🔮'],['Cloudpeak Mountain','#9bcce4','#557da5','🏔️'],['Ancient Temple','#e5b879','#8b603c','🏛️'],['The Final Realm','#c59bd9','#674c91','✨']];
+let unlocked=Number(localStorage.getItem('he-unlocked')||1),stage=1,state='menu',last=0,elapsed=0,apples=0,camera=0,player,items=[],platforms=[],goalX=0,keys={left:false,right:false,jump:false},jumpQueued=false,audio=null;
+const worldW=2300,groundY=458;
+function sound(freq=600,dur=.08,type='sine'){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.07,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function show(id){['menu','select','pausePanel','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function makeStages(){let grid=$('stageGrid');grid.innerHTML='';worlds.forEach((w,i)=>{let b=document.createElement('button');b.className='stage';b.disabled=i+1>unlocked;b.innerHTML=w[3]+'<br>'+w[0]+'<small>'+(i+1<=unlocked?'UNLOCKED':'🔒 LOCKED')+'</small>';b.onclick=()=>start(i+1);grid.appendChild(b)})}
+function start(n){stage=n;state='playing';elapsed=0;apples=0;camera=0;player={x:70,y:groundY-52,vx:0,vy:0,w:34,h:52,onGround:true,face:1};platforms=[{x:0,y:groundY,w:worldW,h:100}];let count=stage===1?3:4;for(let i=0;i<count;i++)platforms.push({x:390+i*430,y:groundY-95-(i%2)*55,w:150,h:18});items=[];for(let i=0;i<16;i++){let x=180+i*122;let p=platforms.find(p=>x>p.x&&x<p.x+p.w&&p.y<groundY);items.push({x,y:p?p.y-38:groundY-48-(i%3)*15,taken:false,phase:i})}goalX=worldW-120;$('hud').classList.remove('hidden');$('touch').classList.remove('hidden');$('hint').classList.remove('hidden');show('');$('stageLabel').textContent=worlds[stage-1][3]+' Stage '+stage;updateHud();last=performance.now();requestAnimationFrame(loop)}
+function updateHud(){$('appleLabel').textContent='🍎 '+apples+' / 16';$('timeLabel').textContent='⏱ '+Math.max(0,Math.ceil(15-elapsed))}
+function finish(win){if(state!=='playing')return;state='result';$('hud').classList.add('hidden');$('touch').classList.add('hidden');$('hint').classList.add('hidden');if(win){unlocked=Math.max(unlocked,Math.min(5,stage+1));localStorage.setItem('he-unlocked',unlocked);$('resultEyebrow').textContent='World '+stage+' conquered';$('resultTitle').textContent=stage===5?'ALL WORLDS CLEARED!':'WORLD CLEARED!';$('resultText').textContent=stage===5?'You completed the Human Evolution adventure. Incredible journey!':'All 16 apples collected. The next world is now unlocked.';$('continue').textContent=stage===5?'PLAY AGAIN':'NEXT WORLD';sound(880,.2)}else{$('resultEyebrow').textContent='Keep exploring';$('resultTitle').textContent='TIME IS UP';$('resultText').textContent='You collected '+apples+' of 16 apples. Try a different route and reach the portal.';$('continue').textContent='TRY AGAIN';sound(170,.25,'triangle')}show('result')}
+function pause(){if(state==='playing'){state='paused';show('pausePanel')}else if(state==='paused'){state='playing';show('');last=performance.now();requestAnimationFrame(loop)}}
+$('play').onclick=()=>start(1);$('levels').onclick=()=>{makeStages();show('select')};$('back').onclick=()=>show('menu');$('pause').onclick=pause;$('resume').onclick=pause;$('restart').onclick=()=>start(stage);$('quit').onclick=()=>{state='menu';$('hud').classList.add('hidden');$('touch').classList.add('hidden');$('hint').classList.add('hidden');show('menu')};$('again').onclick=()=>start(stage);$('home').onclick=()=>{$('quit').click()};$('continue').onclick=()=>start(stage===5?1:stage+1);
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','A','D','w','W'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=true;if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')jumpQueued=true;if(e.key==='Escape')pause()});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const down=e=>{e.preventDefault();if(k==='jump')jumpQueued=true;else keys[k]=true};const up=e=>{e.preventDefault();if(k!=='jump')keys[k]=false};b.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,up))});
+function loop(now){if(state!=='playing')return;let dt=Math.min(.033,(now-last)/1000);last=now;elapsed+=dt;if(elapsed>=15){finish(false);return}let dir=(keys.right?1:0)-(keys.left?1:0);player.vx=dir*290;if(dir)player.face=dir;player.x=Math.max(0,Math.min(worldW-player.w,player.x+player.vx*dt));if(jumpQueued&&player.onGround){player.vy=-570;player.onGround=false;sound(430,.07)}jumpQueued=false;player.vy+=1450*dt;let oldY=player.y;player.y+=player.vy*dt;player.onGround=false;for(let p of platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true}}if(player.y>600){finish(false);return}
+for(let a of items){if(!a.taken&&Math.abs((player.x+player.w/2)-a.x)<27&&Math.abs((player.y+player.h/2)-a.y)<34){a.taken=true;apples++;sound(740,.06);updateHud()}}
+if(player.x+player.w>goalX&&apples>=16){finish(true);return}camera=Math.max(0,Math.min(worldW-960,player.x-300));updateHud();draw();requestAnimationFrame(loop)}
+function draw(){let w=worlds[stage-1];ctx.clearRect(0,0,960,540);ctx.fillStyle=w[1];ctx.fillRect(0,0,960,540);if(assets.sky.complete&&assets.sky.naturalWidth){ctx.globalAlpha=.72;ctx.drawImage(assets.sky,0,0,960,540);ctx.globalAlpha=1;ctx.fillStyle=w[1]+'55';ctx.fillRect(0,0,960,540)}let grad=ctx.createLinearGradient(0,350,0,540);grad.addColorStop(0,w[2]);grad.addColorStop(1,'#172d27');ctx.fillStyle=grad;ctx.fillRect(0,groundY,960,90);
+ctx.save();ctx.translate(-camera,0);if(assets.trees.complete&&assets.trees.naturalWidth){ctx.globalAlpha=.45;ctx.drawImage(assets.trees,0,240,worldW,250);ctx.globalAlpha=1}
+for(let p of platforms){ctx.fillStyle=w[2];ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#ffffff38';ctx.fillRect(p.x,p.y,p.w,5);ctx.fillStyle='#142d26';ctx.fillRect(p.x,p.y+p.h-3,p.w,3)}
+for(let a of items){if(a.taken)continue;let bob=Math.sin(performance.now()/220+a.phase)*4;if(assets.apple.complete&&assets.apple.naturalWidth)ctx.drawImage(assets.apple,a.x-17,a.y-17+bob,34,34);else{ctx.fillStyle='#ed4f45';ctx.beginPath();ctx.arc(a.x,a.y+bob,12,0,7);ctx.fill()}}
+if(assets.goal.complete&&assets.goal.naturalWidth)ctx.drawImage(assets.goal,goalX-35,groundY-100,70,100);else{ctx.fillStyle='#ffe18a';ctx.fillRect(goalX-18,groundY-85,36,85)}
+// Original-style human adventurer, drawn as clean vector art.
+let px=player.x,py=player.y;ctx.save();ctx.translate(px+player.w/2,py+player.h/2);ctx.scale(player.face,1);ctx.fillStyle='#172c29';ctx.beginPath();ctx.ellipse(0,24,14,5,0,0,7);ctx.fill();ctx.fillStyle='#e7b98d';ctx.beginPath();ctx.arc(0,-14,12,0,7);ctx.fill();ctx.fillStyle='#4b3027';ctx.beginPath();ctx.arc(-1,-18,12,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#d5a35f';ctx.fillRect(-10,-2,20,20);ctx.fillStyle='#385c49';ctx.fillRect(-10,3,20,14);ctx.strokeStyle='#e7b98d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,1);ctx.lineTo(-14,13);ctx.moveTo(8,1);ctx.lineTo(14,13);ctx.stroke();ctx.strokeStyle='#263a31';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-5,17);ctx.lineTo(-7,27);ctx.moveTo(5,17);ctx.lineTo(8,27);ctx.stroke();ctx.restore();ctx.restore();
+ctx.fillStyle='#ffffff22';ctx.fillRect(0,0,960,3)}
+function drawMenu(){ctx.clearRect(0,0,960,540);if(assets.menu.complete&&assets.menu.naturalWidth)ctx.drawImage(assets.menu,0,0,960,540);else{ctx.fillStyle='#397b59';ctx.fillRect(0,0,960,540)}}
+assets.menu.onload=drawMenu;drawMenu();
+})();
+</script></body></html>
