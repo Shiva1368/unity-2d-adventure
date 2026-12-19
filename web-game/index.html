@@ -48,8 +48,8 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #9c6429}
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const base='https://raw.githubusercontent.com/Shiva1368/unity-2d-adventure/f1788656f7fd0939cfc4aa535d3c5d5076494d8f/Assets/Level1/';
-const assets={sky:new Image(),trees:new Image(),mountains:new Image(),apple:new Image(),goal:new Image(),crate:new Image(),menu:new Image(),back:new Image(),exit:new Image(),next:new Image(),update:new Image()};
-assets.sky.src=base+'sky3%20.png';assets.trees.src=base+'trees%20.png';assets.mountains.src=base+'munties.png';assets.apple.src=base+'apple.png';assets.goal.src=base+'Goal.png';assets.crate.src=base+'00%20(2)%20copy.png';assets.menu.src=base+'DALL%C2%B7E%202024-12-29%2016.43.03%20-%20A%20layered%202D%20game%20background%20designed%20for%20a%20start%20menu.png';assets.back.src=base+'back.png';assets.exit.src=base+'exit.png';assets.next.src=base+'next.png';assets.update.src=base+'update.png';
+const assets={sky:new Image(),trees:new Image(),mountains:new Image(),apple:new Image(),goal:new Image(),crate:new Image(),menu:new Image(),back:new Image(),exit:new Image(),next:new Image(),update:new Image(),player:new Image()};
+assets.player.src='https://raw.githubusercontent.com/Shiva1368/unity-2d-adventure/development/quality-upgrade/web-game/assets/player.png';assets.sky.src=base+'sky3%20.png';assets.trees.src=base+'trees%20.png';assets.mountains.src=base+'munties.png';assets.apple.src=base+'apple.png';assets.goal.src=base+'Goal.png';assets.crate.src=base+'00%20(2)%20copy.png';assets.menu.src=base+'DALL%C2%B7E%202024-12-29%2016.43.03%20-%20A%20layered%202D%20game%20background%20designed%20for%20a%20start%20menu.png';assets.back.src=base+'back.png';assets.exit.src=base+'exit.png';assets.next.src=base+'next.png';assets.update.src=base+'update.png';
 const worlds=[['Emerald Forest','#83c5a1','#397b59','🌿'],['Mystic Cavern','#8d91c9','#444477','🔮'],['Cloudpeak Mountain','#9bcce4','#557da5','🏔️'],['Ancient Temple','#e5b879','#8b603c','🏛️'],['The Final Realm','#c59bd9','#674c91','✨']];
 let unlocked=Number(localStorage.getItem('he-unlocked')||1),stage=1,state='menu',last=0,elapsed=0,apples=0,camera=0,player,items=[],platforms=[],hazards=[],goalX=0,doorEntering=false,keys={left:false,right:false,jump:false},jumpQueued=false,audio=null;
 const worldW=2300,VIEW_W=540,VIEW_H=960,groundY=842;
@@ -72,8 +72,21 @@ ctx.save();ctx.translate(-camera,0);if(assets.trees.complete&&assets.trees.natur
 for(let p of platforms){ctx.fillStyle='#6b422d';ctx.fillRect(p.x,p.y-5,p.w,24);ctx.fillStyle='#3f8b50';ctx.fillRect(p.x,p.y-10,p.w,9);if(assets.trees.complete&&assets.trees.naturalWidth){ctx.drawImage(assets.trees,700,530,600,62,p.x,p.y-16,p.w,18)}}
 for(let a of items){if(a.taken)continue;let bob=Math.sin(performance.now()/220+a.phase)*4;if(assets.apple.complete&&assets.apple.naturalWidth)ctx.drawImage(assets.apple,a.x-17,a.y-17+bob,34,34);else{ctx.fillStyle='#ed4f45';ctx.beginPath();ctx.arc(a.x,a.y+bob,12,0,7);ctx.fill()}}
 if(assets.next.complete&&assets.next.naturalWidth){ctx.drawImage(assets.next,goalX-54,groundY-142,108,142)}else{ctx.fillStyle='#6b4228';ctx.fillRect(goalX-40,groundY-135,80,135);ctx.fillStyle='#ffd36b';ctx.beginPath();ctx.arc(goalX+22,groundY-68,5,0,7);ctx.fill()}for(const h of hazards){ctx.fillStyle='#5d4034';ctx.beginPath();ctx.moveTo(h.x,groundY);ctx.lineTo(h.x+h.w/2,groundY-32);ctx.lineTo(h.x+h.w,groundY);ctx.closePath();ctx.fill();ctx.fillStyle='#d8c5a5';ctx.beginPath();ctx.moveTo(h.x+8,groundY-2);ctx.lineTo(h.x+h.w/2,groundY-30);ctx.lineTo(h.x+h.w-8,groundY-2);ctx.fill()}
-// Original-style human adventurer, drawn as clean vector art.
-let px=player.x,py=player.y;ctx.save();ctx.translate(px+player.w/2,py+player.h/2);ctx.scale(player.face,1);ctx.fillStyle='#172c29';ctx.beginPath();ctx.ellipse(0,24,14,5,0,0,7);ctx.fill();ctx.fillStyle='#e7b98d';ctx.beginPath();ctx.arc(0,-14,12,0,7);ctx.fill();ctx.fillStyle='#4b3027';ctx.beginPath();ctx.arc(-1,-18,12,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#d5a35f';ctx.fillRect(-10,-2,20,20);ctx.fillStyle='#385c49';ctx.fillRect(-10,3,20,14);ctx.strokeStyle='#e7b98d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,1);ctx.lineTo(-14,13);ctx.moveTo(8,1);ctx.lineTo(14,13);ctx.stroke();ctx.strokeStyle='#263a31';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-5,17);ctx.lineTo(-7,27);ctx.moveTo(5,17);ctx.lineTo(8,27);ctx.stroke();ctx.restore();ctx.restore();
+// The real player artwork exported from Assets/Level1/player.psd.
+const px=player.x,py=player.y;
+ctx.save();
+ctx.translate(px+player.w/2,0);
+ctx.scale(player.face,1);
+ctx.fillStyle='#102a2580';
+ctx.beginPath();ctx.ellipse(0,player.y+player.h-2,19,5,0,0,Math.PI*2);ctx.fill();
+if(assets.player.complete&&assets.player.naturalWidth){
+  const runBob=Math.abs(player.vx)>1&&player.onGround?Math.sin(performance.now()/75)*2:0;
+  const airTilt=!player.onGround?Math.max(-.08,Math.min(.08,player.vy/900)):0;
+  ctx.translate(0,py+player.h-84+runBob);
+  ctx.rotate(airTilt);
+  ctx.drawImage(assets.player,-29,-0,58,84);
+}
+ctx.restore();ctx.restore();
 ctx.fillStyle='#ffffff22';ctx.fillRect(0,0,VIEW_W,3)}
 function drawMenu(){ctx.clearRect(0,0,VIEW_W,VIEW_H);if(assets.menu.complete&&assets.menu.naturalWidth)ctx.drawImage(assets.menu,608,0,576,1024,0,0,VIEW_W,VIEW_H);else{ctx.fillStyle='#397b59';ctx.fillRect(0,0,VIEW_W,VIEW_H)}}
 assets.menu.onload=drawMenu;window.addEventListener('orientationchange',()=>{if(state==='menu')drawMenu()});window.addEventListener('resize',()=>{if(state==='menu')drawMenu()});drawMenu();
