@@ -4,11 +4,11 @@ A five-world 2D platform adventure. This repository now contains both the origin
 
 ## Play in a browser (no Unity installation required)
 
-Open `web-game/index.html` in a browser, or publish the `web-game` folder with GitHub Pages. The browser edition is designed for desktop and mobile screens and includes:
+Open `web-game/index.html` in a browser, or publish the `web-game` folder with GitHub Pages. The browser edition is designed for portrait mobile and tablet screens and includes:
 - Five themed worlds with stage unlocking saved in browser storage.
-- Keyboard controls (A/D or arrow keys; Space/Up to jump).
+- Touch-only controls designed for phones and tablets (left, right and jump).
 - On-screen touch controls for phones and tablets.
-- A 16-apple objective, 15-second timer, pause/retry flow and portal goal.
+- A 16-apple objective, 60-second timer, pause/retry flow and portal goal.
 - Original player artwork exported from the Unity PSD, lightweight sound effects, and a toggleable procedural background soundtrack.
 - Artwork loaded from the original Unity project where suitable.
 
