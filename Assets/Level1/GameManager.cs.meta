@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: e1dbf92a6b80b614085c731d8c119d60
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - appleCounterText: {instanceID: 0}
+  - winPanel: {instanceID: 0}
+  - losePanel: {fileID: 100000, guid: fdad9d952ae84cafb74c63f2e694d042, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
