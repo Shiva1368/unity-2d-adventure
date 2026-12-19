@@ -40,13 +40,9 @@ public class GameManager : MonoBehaviour
         SetPauseButtonLabel("Pause");
 
         var music = FindObjectOfType<AudioSource>();
-        if (music != null && music.clip != null)
-        {
-            music.spatialBlend = 0f;
-            music.loop = true;
-            music.volume = Mathf.Clamp01(music.volume <= 0f ? 0.45f : music.volume);
-            if (!music.isPlaying) music.Play();
-        }
+        if (music == null) music = gameObject.AddComponent<AudioSource>();
+        AdventureProceduralMusic.Ensure(music);
+        if (!music.isPlaying) music.Play();
     }
 
     void Update()
