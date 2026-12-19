@@ -13,7 +13,7 @@ public class GameManager : MonoBehaviour
 
     public int totalApples = 16;
     public int totalApplesToWin = 16;
-    public float timeLimit = 15f;
+    public float timeLimit = 60f;
 
     private float remainingTime;
     private int collectedApples;
