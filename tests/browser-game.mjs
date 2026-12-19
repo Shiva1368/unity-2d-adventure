@@ -7,7 +7,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://127.0.0.1:4173', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__gameTest?.playerLoaded === true, null, { timeout: 45000 });
+  await page.waitForFunction(() => window.__gameTest?.playerLoaded === true && window.__gameTest?.menuLoaded === true, null, { timeout: 45000 });
+  assert.equal(await page.evaluate(() => window.__gameTest.menuLoaded), true, 'original menu artwork should load');
   await page.screenshot({ path: 'artifacts/menu.png', fullPage: true });
   assert.equal(await page.locator('#menu').isVisible(), true, 'main menu should be visible');
 
@@ -39,7 +40,7 @@ try {
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await mobile.goto('http://127.0.0.1:4173', { waitUntil: 'domcontentloaded' });
-  await mobile.waitForFunction(() => window.__gameTest?.playerLoaded === true, null, { timeout: 45000 });
+  await mobile.waitForFunction(() => window.__gameTest?.playerLoaded === true && window.__gameTest?.menuLoaded === true, null, { timeout: 45000 });
   await mobile.locator('#play').click();
   assert.equal(await mobile.locator('#touch').evaluate(el => getComputedStyle(el).display), 'flex', 'touch controls should appear on mobile');
   const bounds = await mobile.locator('#shell').boundingBox();
@@ -47,7 +48,7 @@ try {
 
   const landscape = await browser.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   await landscape.goto('http://127.0.0.1:4173', { waitUntil: 'domcontentloaded' });
-  await landscape.waitForFunction(() => window.__gameTest?.playerLoaded === true, null, { timeout: 45000 });
+  await landscape.waitForFunction(() => window.__gameTest?.playerLoaded === true && window.__gameTest?.menuLoaded === true, null, { timeout: 45000 });
   const landscapeBounds = await landscape.locator('#shell').boundingBox();
   assert.ok(landscapeBounds && landscapeBounds.width <= 846 && landscapeBounds.height <= 392, 'landscape game frame should fit viewport after rotation');
 
