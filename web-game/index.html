@@ -112,6 +112,7 @@ if(assets.player.complete&&assets.player.naturalWidth){
 ctx.restore();ctx.restore();
 ctx.fillStyle='#ffffff22';ctx.fillRect(0,0,VIEW_W,3)}
 function drawMenu(){ctx.clearRect(0,0,VIEW_W,VIEW_H);if(assets.menu.complete&&assets.menu.naturalWidth)ctx.drawImage(assets.menu,608,0,576,1024,0,0,VIEW_W,VIEW_H);else{ctx.fillStyle='#397b59';ctx.fillRect(0,0,VIEW_W,VIEW_H)}}
+window.__gameTest={get state(){return state},get playerX(){return player?.x??null},get playerY(){return player?.y??null},get playerLoaded(){return assets.player.complete&&assets.player.naturalWidth>0},get stage(){return stage},get apples(){return apples}};
 assets.menu.onload=drawMenu;window.addEventListener('orientationchange',()=>{if(state==='menu')drawMenu()});window.addEventListener('resize',()=>{if(state==='menu')drawMenu()});drawMenu();
 })();
 </script></body></html>
