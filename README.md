@@ -8,7 +8,7 @@ Open `web-game/index.html` in a browser, or publish the `web-game` folder with G
 - Five themed worlds with stage unlocking saved in browser storage.
 - Touch-only controls designed for phones and tablets (left, right and jump).
 - On-screen touch controls for phones and tablets.
-- A 16-apple objective, 60-second timer, pause/retry flow and portal goal.
+- A 15-apple objective, 60-second timer, pause/retry flow and portal goal.
 - Original player artwork exported from the Unity PSD, lightweight sound effects, and a toggleable procedural background soundtrack.
 - Artwork loaded from the original Unity project where suitable.
 
