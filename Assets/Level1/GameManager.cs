@@ -1,23 +1,21 @@
-﻿using UnityEngine;
+using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    // سایر متغیرها و متدهای شما...
-
     public TextMeshProUGUI appleCounterText;
     public TextMeshProUGUI timerText;
     public GameObject winPanel;
     public GameObject losePanel;
     public GameObject gameUI;
     public GameObject stopButton;
+
     public int totalApples = 16;
     public int totalApplesToWin = 16;
-
     public float timeLimit = 15f;
-    private float remainingTime;
 
+    private float remainingTime;
     private int collectedApples = 0;
     private bool gameFinished = false;
     private bool isGoalReached = false;
@@ -25,30 +23,41 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        // Always restore normal time when entering or restarting a level.
+        Time.timeScale = 1f;
+
         remainingTime = timeLimit;
         collectedApples = 0;
         isGamePaused = false;
+        gameFinished = false;
+        isGoalReached = false;
+
+        if (appleCounterText != null)
+            appleCounterText.text = "Apples: " + collectedApples;
+
+        if (timerText != null)
+            timerText.text = "Time: " + Mathf.RoundToInt(remainingTime) + "s";
+
+        SetPauseButtonLabel("Pause");
     }
 
     void Update()
     {
-        if (gameFinished) return;
-        if (isGamePaused) return;
+        if (gameFinished || isGamePaused) return;
 
         remainingTime -= Time.deltaTime;
 
-        if (remainingTime <= 0)
+        if (remainingTime <= 0f)
         {
-            remainingTime = 0;
+            remainingTime = 0f;
             EndGame();
         }
 
-        timerText.text = "Time: " + Mathf.RoundToInt(remainingTime).ToString() + "s";
+        if (timerText != null)
+            timerText.text = "Time: " + Mathf.RoundToInt(remainingTime) + "s";
 
         if (isGoalReached && collectedApples >= totalApplesToWin)
-        {
             EndGame();
-        }
     }
 
     public void CollectApple()
@@ -56,47 +65,58 @@ public class GameManager : MonoBehaviour
         if (gameFinished || isGamePaused) return;
 
         collectedApples++;
-        appleCounterText.text = "Apples: " + collectedApples;
+
+        if (appleCounterText != null)
+            appleCounterText.text = "Apples: " + collectedApples;
 
         if (collectedApples >= totalApplesToWin && isGoalReached)
-        {
             EndGame();
-        }
     }
 
     private void EndGame()
     {
-        gameFinished = true;
+        if (gameFinished) return;
 
-        if (isGoalReached && remainingTime > 0 && collectedApples >= totalApplesToWin)
-        {
+        gameFinished = true;
+        Time.timeScale = 1f;
+        isGamePaused = false;
+
+        if (isGoalReached && remainingTime > 0f && collectedApples >= totalApplesToWin)
             WinGame();
-        }
         else
-        {
             LoseGame();
-        }
     }
 
     public void WinGame()
     {
         Debug.Log("Player Wins!");
-        winPanel.SetActive(true);
-        gameUI.SetActive(false);
-        stopButton.SetActive(false); // مخفی کردن دکمه توقف
+
+        if (winPanel != null) winPanel.SetActive(true);
+        HideGameplayHud();
     }
 
     public void LoseGame()
     {
         Debug.Log("Player Loses!");
-        losePanel.SetActive(true);
-        gameUI.SetActive(false);
-        stopButton.SetActive(false); // مخفی کردن دکمه توقف
+
+        if (losePanel != null) losePanel.SetActive(true);
+        HideGameplayHud();
     }
 
-    private void ReturnToMenu()
+    private void HideGameplayHud()
     {
-        SceneManager.LoadScene("StartScene");
+        if (gameUI != null) gameUI.SetActive(false);
+        if (appleCounterText != null) appleCounterText.gameObject.SetActive(false);
+        if (timerText != null) timerText.gameObject.SetActive(false);
+        if (stopButton != null) stopButton.SetActive(false);
+    }
+
+    private void SetPauseButtonLabel(string label)
+    {
+        if (stopButton == null) return;
+
+        TMP_Text buttonText = stopButton.GetComponentInChildren<TMP_Text>();
+        if (buttonText != null) buttonText.text = label;
     }
 
     public void SetGoalReached(bool reached)
@@ -106,41 +126,33 @@ public class GameManager : MonoBehaviour
 
     public void TogglePause()
     {
-        if (isGamePaused)
-        {
-            Time.timeScale = 1f;
-            isGamePaused = false;
-            stopButton.GetComponentInChildren<TMP_Text>().text = "Pause";
-        }
-        else
-        {
-            Time.timeScale = 0f;
-            isGamePaused = true;
-            stopButton.GetComponentInChildren<TMP_Text>().text = "Play";
-        }
+        if (gameFinished) return;
+
+        isGamePaused = !isGamePaused;
+        Time.timeScale = isGamePaused ? 0f : 1f;
+        SetPauseButtonLabel(isGamePaused ? "Play" : "Pause");
     }
 
     public void BackToMenu()
     {
+        Time.timeScale = 1f;
         SceneManager.LoadScene("StartScene");
     }
 
     public void RestartGame()
     {
+        Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    // متد جدید برای بارگذاری مرحله بعدی
     public void LoadNextLevel()
     {
+        Time.timeScale = 1f;
+
         int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
         if (nextSceneIndex < SceneManager.sceneCountInBuildSettings)
-        {
             SceneManager.LoadScene(nextSceneIndex);
-        }
         else
-        {
             Debug.Log("No more levels!");
-        }
     }
 }
