@@ -70,7 +70,7 @@ public class GameManager : MonoBehaviour
     {
         if (gameFinished) return;
         gameFinished = true;
-        Time.timeScale = 1f;
+        Time.timeScale = 0f;
         isGamePaused = false;
         if (isGoalReached && remainingTime > 0f && collectedApples >= totalApplesToWin) WinGame();
         else LoseGame();
