@@ -1,65 +1,55 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    public float moveSpeed = 5f; // سرعت حرکت به چپ و راست
-    public float jumpForce = 10f; // نیروی پرش
+    public float moveSpeed = 5f;
+    public float jumpForce = 10f;
 
     private Rigidbody2D rb;
-    private bool isFacingRight = true; // جهت چهره کاراکتر
-    private GameManager gameManager; // گیم منیجر برای ارتباط با آن
+    private bool isFacingRight = true;
+    private GameManager gameManager;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        gameManager = FindObjectOfType<GameManager>(); // پیدا کردن GameManager در صحنه
+        gameManager = FindObjectOfType<GameManager>();
+        if (rb == null) Debug.LogError("PlayerController requires a Rigidbody2D.", this);
     }
 
     void Update()
     {
-        // حرکت به چپ و راست
-        float move = Input.GetAxis("Horizontal");
+        if (rb == null) return;
+        float keyboardMove = Input.GetAxisRaw("Horizontal");
+        float touchMove = AdventureTouchInput.Horizontal;
+        float move = Mathf.Abs(touchMove) > 0.01f ? touchMove : keyboardMove;
         rb.velocity = new Vector2(move * moveSpeed, rb.velocity.y);
 
-        // چرخش کاراکتر بر اساس جهت حرکت
-        if (move > 0 && !isFacingRight)
-        {
-            Flip();
-        }
-        else if (move < 0 && isFacingRight)
-        {
-            Flip();
-        }
+        if (move > 0.05f && !isFacingRight) Flip();
+        else if (move < -0.05f && isFacingRight) Flip();
 
-        // پرش
-        if (Input.GetButtonDown("Jump") && Mathf.Abs(rb.velocity.y) < 0.01f) // فقط وقتی روی زمین است
-        {
+        bool jumpPressed = Input.GetButtonDown("Jump") || AdventureTouchInput.ConsumeJump();
+        if (jumpPressed && Mathf.Abs(rb.velocity.y) < 0.08f)
             rb.velocity = new Vector2(rb.velocity.x, jumpForce);
-        }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        // جمع کردن سیب‌ها
         if (collision.CompareTag("Apple"))
         {
-            gameManager.CollectApple(); // به گیم منیجر اعلام می‌کنیم سیب جمع شده
-            Destroy(collision.gameObject); // حذف سیب
+            if (gameManager != null) gameManager.CollectApple();
+            Destroy(collision.gameObject);
         }
-
-        // رسیدن به هدف (Goal)
-        if (collision.CompareTag("Goal")) // چک کردن برخورد با هدف
+        else if (collision.CompareTag("Goal"))
         {
-            gameManager.SetGoalReached(true); // به گیم منیجر اعلام می‌کنیم هدف محقق شده
+            if (gameManager != null) gameManager.SetGoalReached(true);
         }
     }
 
-    void Flip()
+    private void Flip()
     {
-        // تغییر جهت چهره کاراکتر
         isFacingRight = !isFacingRight;
-        Vector3 localScale = transform.localScale;
-        localScale.x *= -1;
-        transform.localScale = localScale;
+        Vector3 scale = transform.localScale;
+        scale.x *= -1f;
+        transform.localScale = scale;
     }
 }
