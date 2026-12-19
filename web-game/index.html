@@ -50,7 +50,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const base='https://raw.githubusercontent.com/Shiva1368/unity-2d-adventure/f1788656f7fd0939cfc4aa535d3c5d5076494d8f/Assets/Level1/';
 const assets={sky:new Image(),trees:new Image(),mountains:new Image(),apple:new Image(),goal:new Image(),crate:new Image(),menu:new Image(),back:new Image(),exit:new Image(),next:new Image(),update:new Image(),player:new Image()};
-assets.player.src='https://raw.githubusercontent.com/Shiva1368/unity-2d-adventure/development/quality-upgrade/web-game/assets/player.png';assets.sky.src=base+'sky3%20.png';assets.trees.src=base+'trees%20.png';assets.mountains.src=base+'munties.png';assets.apple.src=base+'apple.png';assets.goal.src=base+'Goal.png';assets.crate.src=base+'00%20(2)%20copy.png';assets.menu.src=base+'DALL%C2%B7E%202024-12-29%2016.43.03%20-%20A%20layered%202D%20game%20background%20designed%20for%20a%20start%20menu.png';assets.back.src=base+'back.png';assets.exit.src=base+'exit.png';assets.next.src=base+'next.png';assets.update.src=base+'update.png';
+assets.player.src='https://raw.githubusercontent.com/Shiva1368/unity-2d-adventure/development/quality-upgrade/web-game/assets/player.png';assets.sky.src=base+'sky3%20.png';assets.trees.src=base+'trees%20.png';assets.mountains.src=base+'munties.png';assets.apple.src=base+'apple.png';assets.goal.src=base+'Goal.png';assets.crate.src=base+'00%20(2)%20copy.png';assets.menu.src='https://raw.githubusercontent.com/Shiva1368/unity-2d-adventure/development/quality-upgrade/Assets/Level1/DALL%C2%B7E%202024-12-29%2016.43.03%20-%20A%20layered%202D%20game%20background%20designed%20for%20a%20start%20menu.png';assets.back.src=base+'back.png';assets.exit.src=base+'exit.png';assets.next.src=base+'next.png';assets.update.src=base+'update.png';
 const worlds=[['Emerald Forest','#83c5a1','#397b59','🌿'],['Mystic Cavern','#8d91c9','#444477','🔮'],['Cloudpeak Mountain','#9bcce4','#557da5','🏔️'],['Ancient Temple','#e5b879','#8b603c','🏛️'],['The Final Realm','#c59bd9','#674c91','✨']];
 let unlocked=Number(localStorage.getItem('he-unlocked')||1),stage=1,state='menu',last=0,elapsed=0,apples=0,camera=0,player,items=[],platforms=[],hazards=[],goalX=0,doorEntering=false,keys={left:false,right:false,jump:false},jumpQueued=false,audio=null,musicTimer=null,musicEnabled=true,musicStep=0;
 const worldW=2300,VIEW_W=540,VIEW_H=960,groundY=842;
@@ -114,8 +114,8 @@ if(assets.player.complete&&assets.player.naturalWidth){
 }
 ctx.restore();ctx.restore();
 ctx.fillStyle='#ffffff22';ctx.fillRect(0,0,VIEW_W,3)}
-function drawMenu(){ctx.clearRect(0,0,VIEW_W,VIEW_H);if(assets.menu.complete&&assets.menu.naturalWidth)ctx.drawImage(assets.menu,608,0,576,1024,0,0,VIEW_W,VIEW_H);else{ctx.fillStyle='#397b59';ctx.fillRect(0,0,VIEW_W,VIEW_H)}}
-window.__gameTest={get state(){return state},get playerX(){return player?.x??null},get playerY(){return player?.y??null},get playerLoaded(){return assets.player.complete&&assets.player.naturalWidth>0},get stage(){return stage},get apples(){return apples}};
+function drawMenu(){ctx.clearRect(0,0,VIEW_W,VIEW_H);if(assets.menu.complete&&assets.menu.naturalWidth)ctx.drawImage(assets.menu,608,200,576,824,0,0,VIEW_W,VIEW_H);else{ctx.fillStyle='#397b59';ctx.fillRect(0,0,VIEW_W,VIEW_H)}}
+window.__gameTest={get state(){return state},get playerX(){return player?.x??null},get playerY(){return player?.y??null},get playerLoaded(){return assets.player.complete&&assets.player.naturalWidth>0},get menuLoaded(){return assets.menu.complete&&assets.menu.naturalWidth>0},get stage(){return stage},get apples(){return apples}};
 assets.menu.onload=drawMenu;window.addEventListener('orientationchange',()=>{if(state==='menu')drawMenu()});window.addEventListener('resize',()=>{if(state==='menu')drawMenu()});drawMenu();
 })();
 </script></body></html>
