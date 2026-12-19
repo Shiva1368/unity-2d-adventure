@@ -9,6 +9,7 @@ try {
   await page.goto('http://127.0.0.1:4173', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__gameTest?.playerLoaded === true && window.__gameTest?.menuLoaded === true, null, { timeout: 45000 });
   assert.equal(await page.evaluate(() => window.__gameTest.menuLoaded), true, 'original menu artwork should load');
+  assert.equal(await page.evaluate(() => window.__gameTest.menuCanvasStatus), 'SecurityError', 'original menu artwork should be drawn onto the canvas');
   await page.screenshot({ path: 'artifacts/menu.png', fullPage: true });
   assert.equal(await page.locator('#menu').isVisible(), true, 'main menu should be visible');
 
