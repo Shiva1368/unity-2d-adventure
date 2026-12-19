@@ -2070,7 +2070,7 @@ MonoBehaviour:
   stopButton: {fileID: 2047175845}
   totalApples: 16
   totalApplesToWin: 16
-  timeLimit: 15
+  timeLimit: 60
 --- !u!4 &1194158815
 Transform:
   m_ObjectHideFlags: 0
