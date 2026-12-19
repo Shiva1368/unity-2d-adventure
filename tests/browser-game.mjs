@@ -32,6 +32,10 @@ try {
   await page.waitForFunction(() => window.__gameTest.state === 'paused');
   await page.locator('#resume').click();
   await page.waitForFunction(() => window.__gameTest.state === 'playing');
+  await page.locator('#musicToggle').click();
+  assert.equal(await page.locator('#musicToggle').textContent(), '♪ OFF', 'music toggle should mute background music');
+  await page.locator('#musicToggle').click();
+  assert.equal(await page.locator('#musicToggle').textContent(), '♪ ON', 'music toggle should re-enable background music');
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await mobile.goto('http://127.0.0.1:4173', { waitUntil: 'domcontentloaded' });
