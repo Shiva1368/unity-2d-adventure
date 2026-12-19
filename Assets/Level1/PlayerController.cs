@@ -8,11 +8,13 @@ public class PlayerController : MonoBehaviour
     private Rigidbody2D rb;
     private bool isFacingRight = true;
     private GameManager gameManager;
+    private int jumpsRemaining = 2;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         gameManager = FindObjectOfType<GameManager>();
+        jumpsRemaining = 2;
         if (rb == null) Debug.LogError("PlayerController requires a Rigidbody2D.", this);
     }
 
@@ -28,8 +30,35 @@ public class PlayerController : MonoBehaviour
         else if (move < -0.05f && isFacingRight) Flip();
 
         bool jumpPressed = Input.GetButtonDown("Jump") || AdventureTouchInput.ConsumeJump();
-        if (jumpPressed && Mathf.Abs(rb.velocity.y) < 0.08f)
+        if (jumpPressed && jumpsRemaining > 0 && Time.timeScale > 0f)
+        {
             rb.velocity = new Vector2(rb.velocity.x, jumpForce);
+            jumpsRemaining--;
+        }
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        foreach (ContactPoint2D contact in collision.contacts)
+        {
+            if (contact.normal.y > 0.55f)
+            {
+                jumpsRemaining = 2;
+                break;
+            }
+        }
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        foreach (ContactPoint2D contact in collision.contacts)
+        {
+            if (contact.normal.y > 0.55f)
+            {
+                jumpsRemaining = 2;
+                break;
+            }
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
