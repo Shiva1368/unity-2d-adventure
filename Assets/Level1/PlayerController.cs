@@ -2,26 +2,26 @@
 
 public class PlayerController : MonoBehaviour
 {
-    public float moveSpeed = 5f; // سرعت حرکت به چپ و راست
-    public float jumpForce = 10f; // نیروی پرش
+    public float moveSpeed = 5f; // Horizontal movement speed
+    public float jumpForce = 10f; // Jump force
 
     private Rigidbody2D rb;
-    private bool isFacingRight = true; // جهت چهره کاراکتر
-    private GameManager gameManager; // گیم منیجر برای ارتباط با آن
+    private bool isFacingRight = true; // Whether the character is facing right
+    private GameManager gameManager; // Reference to the GameManager
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        gameManager = FindObjectOfType<GameManager>(); // پیدا کردن GameManager در صحنه
+        gameManager = FindObjectOfType<GameManager>(); // Find the GameManager in the scene
     }
 
     void Update()
     {
-        // حرکت به چپ و راست
+        // Move left and right
         float move = Input.GetAxis("Horizontal");
         rb.velocity = new Vector2(move * moveSpeed, rb.velocity.y);
 
-        // چرخش کاراکتر بر اساس جهت حرکت
+        // Flip the character based on movement direction
         if (move > 0 && !isFacingRight)
         {
             Flip();
@@ -31,8 +31,8 @@ public class PlayerController : MonoBehaviour
             Flip();
         }
 
-        // پرش
-        if (Input.GetButtonDown("Jump") && Mathf.Abs(rb.velocity.y) < 0.01f) // فقط وقتی روی زمین است
+        // Jump
+        if (Input.GetButtonDown("Jump") && Mathf.Abs(rb.velocity.y) < 0.01f) // Only when vertical velocity is ~0 (treated as grounded)
         {
             rb.velocity = new Vector2(rb.velocity.x, jumpForce);
         }
@@ -40,23 +40,23 @@ public class PlayerController : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        // جمع کردن سیب‌ها
+        // Collect apples
         if (collision.CompareTag("Apple"))
         {
-            gameManager.CollectApple(); // به گیم منیجر اعلام می‌کنیم سیب جمع شده
-            Destroy(collision.gameObject); // حذف سیب
+            gameManager.CollectApple(); // Notify the GameManager that an apple was collected
+            Destroy(collision.gameObject); // Remove the apple
         }
 
-        // رسیدن به هدف (Goal)
-        if (collision.CompareTag("Goal")) // چک کردن برخورد با هدف
+        // Reaching the goal
+        if (collision.CompareTag("Goal")) // Check collision with the goal
         {
-            gameManager.SetGoalReached(true); // به گیم منیجر اعلام می‌کنیم هدف محقق شده
+            gameManager.SetGoalReached(true); // Notify the GameManager that the goal was reached
         }
     }
 
     void Flip()
     {
-        // تغییر جهت چهره کاراکتر
+        // Change the character's facing direction
         isFacingRight = !isFacingRight;
         Vector3 localScale = transform.localScale;
         localScale.x *= -1;

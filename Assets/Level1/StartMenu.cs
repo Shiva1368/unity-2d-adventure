@@ -3,16 +3,16 @@ using UnityEngine.SceneManagement;
 
 public class StartMenu : MonoBehaviour
 {
-    // متدی برای شروع بازی
+    // Start the game
     public void StartGame()
     {
-        SceneManager.LoadScene("Level1"); // نام صحنه بازی
+        SceneManager.LoadScene("Level1"); // Name of the game scene
     }
 
-    // متدی برای خروج از بازی
+    // Quit the game
     public void QuitGame()
     {
-        Debug.Log("END GAME"); // این پیام در ویرایشگر Unity نمایش داده می‌شود
-        Application.Quit(); // خروج از بازی (کار می‌کند فقط در نسخه نهایی)
+        Debug.Log("END GAME"); // Shown in the Unity editor console
+        Application.Quit(); // Quits the game (only works in a built version)
     }
 }

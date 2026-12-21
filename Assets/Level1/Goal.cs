@@ -13,7 +13,7 @@ public class Goal : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
-            // اطلاع به GameManager که هدف محقق شده
+            // Notify the GameManager that the goal was reached
             gameManager.SetGoalReached(true);
         }
     }

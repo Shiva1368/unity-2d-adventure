@@ -7,7 +7,7 @@ public class Apple : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             FindObjectOfType<GameManager>().CollectApple();
-            Destroy(gameObject); // حذف سیب
+            Destroy(gameObject); // Remove the apple
         }
     }
 }

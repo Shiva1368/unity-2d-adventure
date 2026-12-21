@@ -2,19 +2,19 @@
 
 public class SkyScroller : MonoBehaviour
 {
-    public float scrollSpeed = 0.5f; // سرعت حرکت آسمان
+    public float scrollSpeed = 0.5f; // Sky scroll speed
     private Vector2 startPosition;
 
     void Start()
     {
-        // موقعیت اولیه آسمان را ذخیره می‌کنیم
+        // Store the sky's initial position
         startPosition = transform.position;
     }
 
     void Update()
     {
-        // حرکت افقی آسمان
-        float newPosition = Mathf.Repeat(Time.time * scrollSpeed, 10); // حرکت مکرر
+        // Horizontal sky movement
+        float newPosition = Mathf.Repeat(Time.time * scrollSpeed, 10); // Repeating motion
         transform.position = startPosition + Vector2.left * newPosition;
     }
 }

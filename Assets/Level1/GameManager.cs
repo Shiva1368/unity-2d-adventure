@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    // سایر متغیرها و متدهای شما...
+    // UI references and game settings
 
     public TextMeshProUGUI appleCounterText;
     public TextMeshProUGUI timerText;
@@ -83,7 +83,7 @@ public class GameManager : MonoBehaviour
         Debug.Log("Player Wins!");
         winPanel.SetActive(true);
         gameUI.SetActive(false);
-        stopButton.SetActive(false); // مخفی کردن دکمه توقف
+        stopButton.SetActive(false); // Hide the pause button
     }
 
     public void LoseGame()
@@ -91,7 +91,7 @@ public class GameManager : MonoBehaviour
         Debug.Log("Player Loses!");
         losePanel.SetActive(true);
         gameUI.SetActive(false);
-        stopButton.SetActive(false); // مخفی کردن دکمه توقف
+        stopButton.SetActive(false); // Hide the pause button
     }
 
     private void ReturnToMenu()
@@ -130,7 +130,7 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    // متد جدید برای بارگذاری مرحله بعدی
+    // Load the next level
     public void LoadNextLevel()
     {
         int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;

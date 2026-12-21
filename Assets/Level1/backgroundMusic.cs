@@ -2,7 +2,7 @@
 
 public class MusicManager : MonoBehaviour
 {
-    public AudioClip backgroundMusic;  // فایل صوتی برای پس‌زمینه
+    public AudioClip backgroundMusic;  // Background music clip
     private AudioSource audioSource;
 
     void Start()
